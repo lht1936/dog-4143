@@ -37,16 +37,19 @@ class ExcelReader {
         for siElement in xml["sst"]["si"].all {
             if let text = siElement["t"].element?.text {
                 workbook.sharedStrings.append(text)
-            } else if let rElements = siElement["r"].all, !rElements.isEmpty {
-                var combinedText = ""
-                for r in rElements {
-                    if let t = r["t"].element?.text {
-                        combinedText += t
-                    }
-                }
-                workbook.sharedStrings.append(combinedText)
             } else {
-                workbook.sharedStrings.append("")
+                let rElements = siElement["r"].all
+                if !rElements.isEmpty {
+                    var combinedText = ""
+                    for r in rElements {
+                        if let t = r["t"].element?.text {
+                            combinedText += t
+                        }
+                    }
+                    workbook.sharedStrings.append(combinedText)
+                } else {
+                    workbook.sharedStrings.append("")
+                }
             }
         }
     }
