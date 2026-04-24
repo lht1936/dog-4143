@@ -1,4 +1,5 @@
 import AppKit
+import UniformTypeIdentifiers
 
 class ViewController: NSViewController {
     var workbook: Workbook?
@@ -90,7 +91,14 @@ class ViewController: NSViewController {
         openPanel.canChooseFiles = true
         openPanel.canChooseDirectories = false
         openPanel.allowsMultipleSelection = false
-        openPanel.allowedContentTypes = [.xlsx, .xls]
+        
+        if #available(macOS 11.0, *) {
+            let xlsxType = UTType(filenameExtension: "xlsx")
+            let xlsType = UTType(filenameExtension: "xls")
+            openPanel.allowedContentTypes = [xlsxType, xlsType].compactMap { $0 }
+        } else {
+            openPanel.allowedFileTypes = ["xlsx", "xls"]
+        }
         
         if openPanel.runModal() == .OK, let url = openPanel.url {
             loadExcelFile(from: url)
@@ -134,7 +142,15 @@ class ViewController: NSViewController {
     @objc func saveFileAs() {
         let savePanel = NSSavePanel()
         savePanel.canCreateDirectories = true
-        savePanel.allowedContentTypes = [.xlsx]
+        
+        if #available(macOS 11.0, *) {
+            if let xlsxType = UTType(filenameExtension: "xlsx") {
+                savePanel.allowedContentTypes = [xlsxType]
+            }
+        } else {
+            savePanel.allowedFileTypes = ["xlsx"]
+        }
+        
         savePanel.nameFieldStringValue = currentFileURL?.lastPathComponent ?? "Untitled.xlsx"
         
         if savePanel.runModal() == .OK, let url = savePanel.url {
